@@ -1,6 +1,8 @@
 .DS_Store
 node_modules/
 dist/
+apps/web/public/appearance.js
+apps/web/public/appearance.css
 coverage/
 .vite/
 .wrangler/

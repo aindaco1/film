@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
-import { selectInspectorView } from "./browser-flow-helpers.mjs";
+import { chooseTheme, selectInspectorView } from "./browser-flow-helpers.mjs";
 
 export function providerRuntimeFixture() {
   return {
@@ -89,7 +89,7 @@ export async function runGoogleRecoverySmoke(url, browser, { prepare, authentica
     for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
       for (const theme of ["light", "dark"]) {
-        await page.getByLabel("Appearance", { exact: true }).selectOption(theme);
+        await chooseTheme(page, theme);
         await checkAccessibility(page, `Google recovery ${width} ${theme}`);
         await checkOverflow(page, `Google recovery ${width} ${theme}`);
         await page.screenshot({ path: resolve(outputDir, `google-recovery-${width}-${theme}.png`), fullPage: true });
@@ -170,7 +170,7 @@ export async function runProviderRuntimeStatusSmoke(url, browser, { prepare, aut
     for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
       for (const theme of ["light", "dark"]) {
-        await page.getByLabel("Appearance", { exact: true }).selectOption(theme);
+        await chooseTheme(page, theme);
         await checkAccessibility(page, `provider status ${width} ${theme}`);
         await checkOverflow(page, `provider status ${width} ${theme}`);
         await page.screenshot({ path: resolve(outputDir, `provider-status-${width}-${theme}.png`), fullPage: true });

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
-import { clickWorkspaceSection, exportEncryptedBackup, selectInspectorView } from "./browser-flow-helpers.mjs";
+import { chooseTheme, clickWorkspaceSection, exportEncryptedBackup, selectInspectorView } from "./browser-flow-helpers.mjs";
 import { WORKSPACE_FLOW_SECTIONS } from "./user-flow-catalog.mjs";
 import { checkCallSheetLayout } from "./browser-appearance-flows.mjs";
 
@@ -32,7 +32,7 @@ export async function runDemoPortfolioSmoke(url, browser, { outputDir, checkAcce
     for (const width of [1440, 1024, 390]) {
       await page.setViewportSize({ width, height: width < 500 ? 844 : 1000 });
       for (const theme of ["light", "dark"]) {
-        await page.getByLabel("Appearance", { exact: true }).selectOption(theme);
+        await chooseTheme(page, theme);
         await clickWorkspaceSection(page, "projects");
         for (const mode of ["list", "board"]) {
           await page.locator(`[data-project-surface="${mode}"]`).click();
@@ -68,7 +68,7 @@ export async function runDemoPortfolioSmoke(url, browser, { outputDir, checkAcce
     for (const width of [1440, 1024, 390]) {
       await page.setViewportSize({ width, height: width < 500 ? 844 : 1000 });
       for (const theme of ["light", "dark"]) {
-        await page.getByLabel("Appearance", { exact: true }).selectOption(theme);
+        await chooseTheme(page, theme);
         for (const [section] of WORKSPACE_FLOW_SECTIONS) {
           await clickWorkspaceSection(page, section);
           await checkOverflow(page, `dense demo ${width} ${theme} ${section}`);
@@ -94,7 +94,7 @@ export async function runDemoPortfolioSmoke(url, browser, { outputDir, checkAcce
     for (const width of [1440, 1024, 390]) {
       await page.setViewportSize({ width, height: width < 500 ? 844 : 1000 });
       for (const theme of ["light", "dark"]) {
-        await page.getByLabel("Appearance", { exact: true }).selectOption(theme);
+        await chooseTheme(page, theme);
         await checkCallSheetLayout(page);
         await checkAccessibility(page, `populated demo call sheet ${width} ${theme}`);
         await checkOverflow(page, `populated demo call sheet ${width} ${theme}`);

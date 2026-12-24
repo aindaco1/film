@@ -14,6 +14,7 @@ import { browserReleaseOrigin } from "./browser-release-origin.mjs";
 import { runEmptyWorkspaceSmoke } from "./browser-empty-workspace-flows.mjs";
 import { providerRuntimeFixture, runProviderRuntimeStatusSmoke, runGoogleRecoverySmoke } from "./browser-provider-status-flows.mjs";
 import {
+  chooseTheme,
   clickWorkspaceSection,
   exportEncryptedBackup,
   previewEncryptedBackup,
@@ -1122,7 +1123,7 @@ async function runMetaFacebookOnlySmoke(url, browser) {
     for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
       for (const theme of ["light", "dark"]) {
-        await page.getByLabel("Appearance", { exact: true }).selectOption(theme);
+        await chooseTheme(page, theme);
         await expectNoSeriousA11yViolations(page, `Facebook-only ${width} ${theme}`);
         await expectNoDocumentOverflow(page, `Facebook-only ${width} ${theme}`);
         assert(await page.locator('[data-action="meta-select-page"]').evaluateAll(buttons => buttons.every(button => {

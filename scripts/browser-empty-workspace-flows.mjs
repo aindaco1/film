@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
-import { clickWorkspaceSection } from "./browser-flow-helpers.mjs";
+import { chooseTheme, clickWorkspaceSection } from "./browser-flow-helpers.mjs";
 
 export async function runEmptyWorkspaceSmoke(url, browser, { prepare, authenticate, record, checkAccessibility, checkOverflow, outputDir }) {
   for (const width of [1440, 390]) {
@@ -30,7 +30,7 @@ export async function runEmptyWorkspaceSmoke(url, browser, { prepare, authentica
       assert(await page.locator('[data-workspace-section="tasks"]').isDisabled());
       assert.notEqual(await page.locator('[data-action="workspace-section-select"] option[value="tasks"]').getAttribute("disabled"), null);
       for (const theme of ["light", "dark"]) {
-        await page.getByLabel("Appearance", { exact: true }).selectOption(theme);
+        await chooseTheme(page, theme);
         await checkAccessibility(page, `Empty workspace ${width} ${theme}`);
         await checkOverflow(page, `Empty workspace ${width} ${theme}`);
         await mkdir(outputDir, { recursive: true });

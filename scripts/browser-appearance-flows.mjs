@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
-import { clickWorkspaceSection, selectInspectorView, exportEncryptedBackup, previewEncryptedBackup } from "./browser-flow-helpers.mjs";
+import { chooseTheme, clickWorkspaceSection, selectInspectorView, exportEncryptedBackup, previewEncryptedBackup } from "./browser-flow-helpers.mjs";
 import { WORKSPACE_FLOW_SECTIONS } from "./user-flow-catalog.mjs";
 
 const appearanceKey = "film.appearance.v1";
@@ -13,25 +13,25 @@ export async function runOfflineShellSmoke(url, browser, record) {
     await context.route("https://api.film.dustwave.xyz/**", (route) => route.abort());
     const page = await context.newPage();
     await page.goto(url);
-    await page.locator("[data-appearance]").waitFor();
+    await page.locator("[data-appearance-toggle]").waitFor();
     await page.waitForFunction(async () => (await navigator.serviceWorker.getRegistrations()).some((registration) => registration.active), null, { timeout: 10_000 });
     await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
     await page.reload();
-    await page.selectOption("[data-appearance]", "light");
+    await chooseTheme(page, "light");
     await page.waitForFunction(async () => (await caches.match(location.href)) !== undefined);
-    await page.waitForFunction(async () => (await (await caches.open("film-shell-v2")).keys()).some((request) => /^\/assets\/.*\.js$/.test(new URL(request.url).pathname)));
-    const cachedPaths = await page.evaluate(async () => (await (await caches.open("film-shell-v2")).keys()).map((request) => new URL(request.url).pathname));
-    assert(cachedPaths.includes("/theme.css") && cachedPaths.includes("/appearance.js"));
+    await page.waitForFunction(async () => (await (await caches.open("film-shell-v3")).keys()).some((request) => /^\/assets\/.*\.js$/.test(new URL(request.url).pathname)));
+    const cachedPaths = await page.evaluate(async () => (await (await caches.open("film-shell-v3")).keys()).map((request) => new URL(request.url).pathname));
+    assert(cachedPaths.includes("/theme.css") && cachedPaths.includes("/appearance.js") && cachedPaths.includes("/appearance.css"));
     assert(cachedPaths.some((path) => path.startsWith("/assets/") && path.endsWith(".js")), "Compiled entry is cached");
     assert(!cachedPaths.some((path) => path.startsWith("/api/") || path.startsWith("/auth/")));
     for (const [section, ready, module] of [["call-sheets", ".call-sheets-workspace-grid", "production-documents-view"], ["shots", ".shots-workspace-grid", "production-resources-view"]]) {
       await clickWorkspaceSection(page, section);
       await page.locator(ready).waitFor();
-      await page.waitForFunction(async module => (await (await caches.open("film-shell-v2")).keys()).some(request => new URL(request.url).pathname.startsWith(`/assets/${module}-`)), module);
+      await page.waitForFunction(async module => (await (await caches.open("film-shell-v3")).keys()).some(request => new URL(request.url).pathname.startsWith(`/assets/${module}-`)), module);
     }
     await clickWorkspaceSection(page, "backups");
     await page.locator(".backup-restore-workflow").waitFor();
-    await page.waitForFunction(async () => (await (await caches.open("film-shell-v2")).keys()).some((request) => /\/assets\/backup-workspace-.*\.js$/.test(new URL(request.url).pathname)));
+    await page.waitForFunction(async () => (await (await caches.open("film-shell-v3")).keys()).some((request) => /\/assets\/backup-workspace-.*\.js$/.test(new URL(request.url).pathname)));
     const backupOptions = { outputDir: resolve("test-results/offline-backups"), passphrase: "offline fixture passphrase" };
     await exportEncryptedBackup(page, backupOptions);
     await page.getByRole("status").filter({ hasText: "Encrypted ZIP backup exported" }).waitFor();
@@ -41,7 +41,7 @@ export async function runOfflineShellSmoke(url, browser, record) {
     await page.getByText(/^Status check failed:/).waitFor();
     await context.setOffline(true);
     await page.reload();
-    await page.locator("[data-appearance]").waitFor();
+    await page.locator("[data-appearance-toggle]").waitFor();
     await page.locator(".backup-restore-workflow").waitFor();
     assert.equal(await page.locator('[data-action="restore-file-preview"]').count(), 1, "Cached recovery controls survive offline reload");
     await page.locator(".integration-picker").waitFor();
@@ -59,20 +59,20 @@ export async function runOfflineShellSmoke(url, browser, record) {
       await page.locator(ready).waitFor();
     }
     await expectTheme(page, "light", "light");
-    await page.selectOption("[data-appearance]", "dark");
+    await chooseTheme(page, "dark");
     await page.goto(`${url}privacy.html`);
-    await expectTheme(page, "dark", "dark");
+    await expectTheme(page, "dark", "system");
     assert.equal(await page.locator("h1").textContent(), "Film by Dust Wave Privacy Policy");
     await context.setOffline(false);
     await page.goto(`${url}?demo=portfolio`);
     await page.locator(".demo-notice").waitFor();
     assert.equal(await page.locator("button.project-row").count(), 12);
-    await page.waitForFunction(async () => (await (await caches.open("film-shell-v2")).keys()).some((request) => /\/assets\/demo-portfolio-.*\.js$/.test(new URL(request.url).pathname)));
+    await page.waitForFunction(async () => (await (await caches.open("film-shell-v3")).keys()).some((request) => /\/assets\/demo-portfolio-.*\.js$/.test(new URL(request.url).pathname)));
     await context.setOffline(true);
     await page.reload();
     await page.locator(".demo-notice").waitFor();
     assert.equal(await page.locator("button.project-row").count(), 12, "Isolated demo and lazy-loaded fixtures survive offline reload");
-    assert.equal(await page.evaluate(async () => (await (await caches.open("film-shell-v2")).keys()).some((request) => new URL(request.url).search)), false, "Demo shell caching must not retain query URLs");
+    assert.equal(await page.evaluate(async () => (await (await caches.open("film-shell-v3")).keys()).some((request) => new URL(request.url).search)), false, "Demo shell caching must not retain query URLs");
     record("compiled app and previously loaded recovery/integration screens reload offline; encrypted backup export and preview work with unavailable Worker routes, approval gates remain enforced, and private API responses stay out of cache");
     record("compiled demo portfolio reloads offline with its lazy-loaded fixtures, without caching query URLs");
     record("previously loaded production document and resource modules retain all six workspaces through offline navigation and reload");
@@ -82,13 +82,14 @@ export async function runOfflineShellSmoke(url, browser, record) {
 }
 
 export async function auditWorkspaceAppearance(page, { outputDir, checkAccessibility, checkOverflow, prefix = "" }) {
+  const device = await page.evaluate(() => matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
   for (const viewport of [{ width: 1440, height: 1000 }, { width: 1280, height: 900 }, { width: 1024, height: 900 }, { width: 390, height: 844 }]) {
     await page.setViewportSize(viewport);
     for (const theme of ["light", "dark"]) {
-      await page.selectOption("[data-appearance]", theme);
+      await chooseTheme(page, theme);
       for (const [section] of WORKSPACE_FLOW_SECTIONS) {
         await clickWorkspaceSection(page, section);
-        await expectTheme(page, theme, theme);
+        await expectTheme(page, theme, theme === device ? "system" : theme);
         assert.equal(await page.evaluate(() => document.activeElement?.tagName), "H1", "Navigation focuses the workspace heading");
         if (section === "call-sheets") await checkCallSheetLayout(page);
         await checkOverflow(page, `${prefix}${viewport.width}px ${theme} ${section}`);
@@ -127,7 +128,7 @@ export async function checkCallSheetLayout(page) {
 async function expectTheme(page, theme, preference) {
   await page.waitForFunction(({ theme, preference }) => (
     document.documentElement.dataset.theme === theme
-    && document.documentElement.dataset.appearancePreference === preference
+    && document.documentElement.dataset.appearance === preference
   ), { theme, preference });
   const colors = await page.evaluate(() => ({
     background: getComputedStyle(document.documentElement).backgroundColor,
@@ -179,31 +180,33 @@ export async function runAppearanceSmoke(url, browser, { outputDir, checkAccessi
   const screenshot = (name) => page.screenshot({ path: resolve(outputDir, `${name}.png`), fullPage: true });
   try {
     await page.goto(url);
-    await page.locator("[data-appearance]").waitFor();
+    await page.locator("[data-appearance-toggle]").waitFor();
     await expectTheme(page, "dark", "system");
     await page.emulateMedia({ colorScheme: "light" });
     await expectTheme(page, "light", "system");
 
     const draft = page.locator('.project-overview-form textarea');
     await draft.fill("Unsaved project description");
-    await page.selectOption("[data-appearance]", "dark");
+    await chooseTheme(page, "dark");
     await expectTheme(page, "dark", "dark");
     assert.equal(await draft.inputValue(), "Unsaved project description", "Theme changes preserve unsaved fields");
     await page.emulateMedia({ colorScheme: "light" });
     await expectTheme(page, "dark", "dark");
     await page.reload();
-    await page.locator("[data-appearance]").waitFor();
+    await page.locator("[data-appearance-toggle]").waitFor();
     await expectTheme(page, "dark", "dark");
-    assert.equal(await page.locator("[data-appearance]").inputValue(), "dark");
+    assert.equal(await page.locator("[data-appearance-toggle]").getAttribute("aria-pressed"), "true");
 
     const peer = await context.newPage();
     await peer.goto(`${url}privacy.html`);
     await expectTheme(peer, "dark", "dark");
-    await page.selectOption("[data-appearance]", "light");
-    await expectTheme(peer, "light", "light");
-    await page.selectOption("[data-appearance]", "system");
+    await chooseTheme(page, "light");
+    await expectTheme(page, "light", "system");
+    assert.equal(await page.evaluate(key => localStorage.getItem(key), appearanceKey), null);
     await expectTheme(peer, "dark", "system");
     await peer.close();
+    await page.emulateMedia({ colorScheme: "dark" });
+    await expectTheme(page, "dark", "system");
     record("appearance follows system changes, persists overrides, syncs tabs/legal pages, and preserves draft fields");
 
     await auditWorkspaceAppearance(page, { outputDir, checkAccessibility, checkOverflow });
@@ -211,7 +214,7 @@ export async function runAppearanceSmoke(url, browser, { outputDir, checkAccessi
 
     await page.setViewportSize({ width: 1440, height: 1000 });
     for (const theme of ["light", "dark"]) {
-      await page.selectOption("[data-appearance]", theme);
+      await chooseTheme(page, theme);
       await checkPaletteContrast(page);
       for (const [section] of WORKSPACE_FLOW_SECTIONS) {
         await clickWorkspaceSection(page, section);
@@ -236,13 +239,13 @@ export async function runAppearanceSmoke(url, browser, { outputDir, checkAccessi
     assert.equal(await page.locator("main h1").textContent(), "Schedule", "Call-sheet empty state recovers to its canonical prerequisite");
 
     await page.reload();
-    await page.locator("[data-appearance]").waitFor();
+    await page.locator("[data-appearance-toggle]").waitFor();
     await page.keyboard.press("Tab");
     assert.equal(await page.locator(".skip-link").evaluate((link) => link === document.activeElement), true);
     await page.keyboard.press("Enter");
     assert.equal(await page.evaluate(() => document.activeElement.id), "main-content");
-    await page.locator("[data-appearance]").focus();
-    const outline = await page.locator("[data-appearance]").evaluate((element) => getComputedStyle(element).outlineStyle);
+    await page.locator("[data-appearance-toggle]").focus();
+    const outline = await page.locator("[data-appearance-toggle]").evaluate((element) => getComputedStyle(element).outlineStyle);
     assert.equal(outline, "solid", "Keyboard controls have a visible focus ring");
     await page.emulateMedia({ forcedColors: "active", reducedMotion: "reduce" });
     await checkOverflow(page, "forced colors and reduced motion");
@@ -251,11 +254,11 @@ export async function runAppearanceSmoke(url, browser, { outputDir, checkAccessi
     record("expanded forms, create dialog, prerequisite recovery, skip navigation, and keyboard focus passed");
 
     for (const theme of ["light", "dark"]) {
-      await page.selectOption("[data-appearance]", theme);
+      await chooseTheme(page, theme);
       const legal = await context.newPage();
       for (const name of ["privacy", "terms", "sms", "data-deletion"]) {
         await legal.goto(`${url}${name}.html`);
-        await expectTheme(legal, theme, theme);
+        await expectTheme(legal, theme, theme === "dark" ? "system" : "light");
         await checkAccessibility(legal, `${theme} ${name}`);
         await checkOverflow(legal, `${theme} ${name}`);
       }
@@ -279,9 +282,9 @@ export async function runAppearanceSmoke(url, browser, { outputDir, checkAccessi
   try {
     const page = await unavailable.newPage();
     await page.goto(url);
-    await page.locator("[data-appearance]").waitFor();
+    await page.locator("[data-appearance-toggle]").waitFor();
     await expectTheme(page, "dark", "system");
-    await page.selectOption("[data-appearance]", "light");
+    await chooseTheme(page, "light");
     await expectTheme(page, "light", "light");
     record("unavailable appearance storage degrades to a working session-only preference");
   } finally {
