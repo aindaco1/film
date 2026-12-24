@@ -32,7 +32,7 @@ A first-class D1 planning table does not imply a complete editable UI or shared 
 
 `main.ts` coordinates state, selection, event binding and persistence. Extract real domain boundaries incrementally, not a generic framework solely to reduce line count.
 
-- `public/theme.css` owns neutral colors; `public/appearance.js` applies System/Light/Dark without rerendering or losing drafts. The app and legal pages share both.
+- `public/theme.css` owns neutral colors. Vite copies the pinned Platform Admin Shell appearance script and button CSS for offline use. The app and legal pages follow the system unless `film.appearance.v1` holds a choice. Switching back to the current system theme clears it without rerendering or losing drafts.
 - `project-summary.ts` and `project-overview.ts` derive bounded summaries from actual tasks, ledgers and production records, without a second progress/timeline store or invented backup schedule.
 - `deferred-view.ts` owns single-flight imports, cached revisits, stale-mount rejection, focus preservation and explicit reload after failed module downloads.
 - `production-documents-view.ts` owns Call Sheets/Sides/Reports; `production-resources-view.ts` owns Shots/Locations/Talent. Their loaders reuse `createDeferredViewGroup`. Render contracts exclude sessions/secrets; controller binders remain the write path.

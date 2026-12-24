@@ -23,7 +23,8 @@ describe("shared appearance contract", () => {
       const head = html.slice(0, html.indexOf("</head>"));
       expect(head).toContain('name="color-scheme" content="light dark"');
       expect(head).toContain('href="/theme.css"');
-      expect(head).toContain('src="/appearance.js"');
+      expect(head).toContain('src="/appearance.js" data-appearance-key="film.appearance.v1" data-appearance-theme');
+      expect(head).toContain('data-appearance-color');
       expect(head.indexOf('href="/theme.css"')).toBeLessThan(head.indexOf('src="/appearance.js"'));
     }
   });
@@ -34,6 +35,7 @@ describe("shared appearance contract", () => {
     expect(worker).toContain('"/appearance.js"');
     const app = await readFile("src/main.ts", "utf8");
     expect(app).not.toContain('"film.appearance.v1"');
-    expect(app.match(/<select data-appearance/g)).toHaveLength(1);
+    expect(worker).toContain('"/appearance.css"');
+    expect(app.match(/data-appearance-toggle/g)).toHaveLength(1);
   });
 });

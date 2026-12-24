@@ -3997,12 +3997,7 @@ function renderTopbar(): string {
       </div>
       ${DEMO_MODE ? `<span class="sync-state">Local demo - sync off</span>` : `<button class="sync-state" data-action="sync-dry-run" title="Local mirror: ${escapeAttribute(state.storageSource)}" type="button">${icon("check")} ${escapeHtml(syncLabel)}</button>`}
       <span class="backup-state" title="Latest encrypted export from this browser; download retention is not verified">${icon("backup")} ${backup.exportedAt ? `Exported ${escapeHtml(formatShortDateTime(backup.exportedAt))}` : "No local backup export"}</span>
-      <label class="appearance-picker">
-        <span>Appearance</span>
-        <select data-appearance data-action="appearance" aria-label="Appearance">
-          ${["system", "light", "dark"].map((value) => `<option value="${value}" ${value === (document.documentElement.dataset.appearancePreference ?? "system") ? "selected" : ""}>${value[0].toUpperCase() + value.slice(1)}</option>`).join("")}
-        </select>
-      </label>
+      <button type="button" data-appearance-toggle aria-label="Dark mode" aria-pressed="${document.documentElement.dataset.theme === "dark"}"></button>
     </header>
   `;
 }

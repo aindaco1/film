@@ -1,5 +1,5 @@
-const CACHE_NAME = "film-shell-v2";
-const SHELL_ASSETS = ["/", "/manifest.webmanifest", "/icon.svg", "/theme.css", "/appearance.js", "/legal.css", "/privacy.html", "/terms.html", "/sms.html", "/data-deletion.html"];
+const CACHE_NAME = "film-shell-v3";
+const SHELL_ASSETS = ["/", "/manifest.webmanifest", "/icon.svg", "/theme.css", "/appearance.js", "/appearance.css", "/legal.css", "/privacy.html", "/terms.html", "/sms.html", "/data-deletion.html"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(SHELL_ASSETS)));

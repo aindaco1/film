@@ -8,7 +8,7 @@ async function workerHarness() {
   const caches = {
     open: vi.fn().mockResolvedValue(cache),
     match: vi.fn().mockResolvedValue(undefined),
-    keys: vi.fn().mockResolvedValue(["film-shell-v1", "film-shell-v2", "other-cache"]),
+    keys: vi.fn().mockResolvedValue(["film-shell-v1", "film-shell-v3", "other-cache"]),
     delete: vi.fn(),
   };
   const fetch = vi.fn().mockImplementation(async () => new Response("public asset"));
@@ -39,7 +39,7 @@ describe("private-by-default offline cache", () => {
 
   it("caches successful public assets and preserves the network result if storage fails", async () => {
     const worker = await workerHarness();
-    for (const path of ["/", "/theme.css", "/appearance.js", "/assets/app-hash.js", "/privacy.html"]) {
+    for (const path of ["/", "/theme.css", "/appearance.js", "/appearance.css", "/assets/app-hash.js", "/privacy.html"]) {
       const result = worker.request(path);
       expect(await (await result.mock.calls[0][0]).text()).toBe("public asset");
     }
