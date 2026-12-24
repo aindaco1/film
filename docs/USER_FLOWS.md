@@ -115,14 +115,14 @@ Current inventory: 54 flows across 27 areas. Every flow declares automated regre
 
 ## Appearance
 
-### APPEARANCE-01: Use system, light, or dark appearance
+### APPEARANCE-01: Switch between light and dark mode
 
 - Persona: Any member
 - Primary workspace: slate
 - Steps:
-  1. Open Film with a light or dark system preference, then choose an explicit appearance override.
+  1. Open Film with a light or dark system preference, then toggle Dark mode.
   2. Edit an unsaved field, change appearance, reload, and open another tab or legal page.
-  3. Return to System and change the operating-system preference.
+  3. Switch back to the current system theme and change the operating-system preference.
 - Successful outcome: Appearance is neutral and high contrast, follows system changes by default, preserves drafts, and persists locally without changing project data.
 - UX checks:
   - Entry point and current state are visible.

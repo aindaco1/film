@@ -35,7 +35,7 @@ Film gives each user job one canonical interactive surface. Overview may summari
 
 ## Inspector Owners
 
-The topbar owns one Appearance selector. Its preference and palette are shared with legal pages, not duplicated in project settings or the inspector. Appearance never modifies production records. Sidebar and mobile navigation expose the same current destination; navigation moves keyboard focus to the new workspace heading. Project creation uses a native modal with Escape dismissal and focus return to its trigger.
+The topbar has one Dark mode button. The app and legal pages share the device theme until the user switches modes. Returning to the device theme restores automatic switching. Appearance never modifies production records. Sidebar and mobile navigation expose the same current destination; navigation moves keyboard focus to the new workspace heading. Project creation uses a native modal with Escape dismissal and focus return to its trigger.
 
 | View | Canonical responsibility |
 | --- | --- |

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
-import { clickWorkspaceSection, selectInspectorView, exportEncryptedBackup, previewEncryptedBackup } from "./browser-flow-helpers.mjs";
+import { chooseTheme, clickWorkspaceSection, selectInspectorView, exportEncryptedBackup, previewEncryptedBackup } from "./browser-flow-helpers.mjs";
 import { WORKSPACE_FLOW_SECTIONS } from "./user-flow-catalog.mjs";
 
 const appearanceKey = "film.appearance.v1";
@@ -123,11 +123,6 @@ export async function checkCallSheetLayout(page) {
     return failures;
   }));
   assert.deepEqual(clipped, [], "Call-sheet lists fit without horizontal scrolling and native time controls retain space for AM/PM and the picker");
-}
-
-async function chooseTheme(page, theme) {
-  const button = page.getByRole("button", { name: "Dark mode" });
-  if (await button.getAttribute("aria-pressed") !== String(theme === "dark")) await button.click();
 }
 
 async function expectTheme(page, theme, preference) {

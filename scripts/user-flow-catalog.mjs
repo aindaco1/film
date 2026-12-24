@@ -44,10 +44,10 @@ export const FILM_USER_FLOWS = [
     "Open the displayed generated call sheet or a bounded summary's canonical workspace.",
     "Export a project packet with the same derived counts.",
   ], "The overview and export share projections; legacy timeline/call-sheet labels and invented overall progress are not presented as current evidence.", [test("apps/web/test/project-overview.test.ts", "project-derived overview"), { kind: "browser", file: "scripts/browser-demo-flows.mjs", marker: "Overview must open the exact displayed sheet" }]),
-  flow("APPEARANCE-01", "Appearance", "Use system, light, or dark appearance", "Any member", "slate", [
-    "Open Film with a light or dark system preference, then choose an explicit appearance override.",
+  flow("APPEARANCE-01", "Appearance", "Switch between light and dark mode", "Any member", "slate", [
+    "Open Film with a light or dark system preference, then toggle Dark mode.",
     "Edit an unsaved field, change appearance, reload, and open another tab or legal page.",
-    "Return to System and change the operating-system preference.",
+    "Switch back to the current system theme and change the operating-system preference.",
   ], "Appearance is neutral and high contrast, follows system changes by default, preserves drafts, and persists locally without changing project data.", [{ kind: "browser", file: "scripts/browser-appearance-flows.mjs", marker: "runAppearanceSmoke" }]),
   flow("NAV-01", "Navigation", "Move between operational workspaces", "Any member", "slate", [
     "Open Film and use the workspace navigation.",

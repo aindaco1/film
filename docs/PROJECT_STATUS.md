@@ -27,7 +27,7 @@ The starting `main` commit for this cleanup was `4efcf6a170c00cd00d284e224265d4e
 
 | Area | Implemented capability | Boundary or remaining acceptance |
 | --- | --- | --- |
-| Workspace and UX | Real empty-workspace onboarding, projects/tasks/docs/people/equipment/expenses, in-context edits, bounded inspector, search, shared high-contrast System/Light/Dark appearance | Automated coverage is broad; observe producer/contributor and VoiceOver use |
+| Workspace and UX | Real empty-workspace onboarding, projects/tasks/docs/people/equipment/expenses, in-context edits, bounded inspector, search, high-contrast system theme with one Dark mode button | Automated coverage is broad; observe producer/contributor and VoiceOver use |
 | Demo stress cases | Isolated fictional portfolio: 12 projects, six project types, four phases, populated and empty workflows | No Worker requests or real data; not a server load or multi-user simulation |
 | Screenplay and breakdown | Fountain/Final Draft import, versioned scenes/elements, manual review/tags, occurrences, duplicate merge, category moves, copy/paste and exports | Local/private; Grainery remains metadata-only without an agreed source format |
 | Scheduling and estimates | Versioned main/second-unit stripboards, bounded batch moves and scene splits, availability/conflicts, Travel/Hold DOOD, scenarios and explicit cost assumptions | Deterministic and user-reviewed, not an optimizer, payroll engine or union-compliance calculator |

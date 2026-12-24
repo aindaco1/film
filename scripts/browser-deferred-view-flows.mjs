@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
-import { clickWorkspaceSection, selectInspectorView } from "./browser-flow-helpers.mjs";
+import { chooseTheme, clickWorkspaceSection, selectInspectorView } from "./browser-flow-helpers.mjs";
 
 const views = {
   shots: {
@@ -166,7 +166,7 @@ export async function runDeferredViewSmoke(url, browser, { outputDir, checkAcces
         for (const width of [1440, 390]) {
           await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
           for (const theme of ["light", "dark"]) {
-            await page.getByLabel("Appearance", { exact: true }).selectOption(theme);
+            await chooseTheme(page, theme);
             await checkAccessibility(page, `${name} lazy ${width} ${theme}`);
             await checkOverflow(page, `${name} lazy ${width} ${theme}`);
             await page.screenshot({ path: resolve(outputDir, `${name}-${width}-${theme}.png`), fullPage: true });

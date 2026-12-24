@@ -1,6 +1,11 @@
 import { mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
 
+export async function chooseTheme(page, theme) {
+  const button = page.getByRole("button", { name: "Dark mode" });
+  if (await button.getAttribute("aria-pressed") !== String(theme === "dark")) await button.click();
+}
+
 export async function revealForm(form) {
   await form.waitFor({ state: "attached" });
   const disclosure = form.locator("xpath=ancestor::details[1]");

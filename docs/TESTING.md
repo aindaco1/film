@@ -27,7 +27,7 @@ Local development and local-Worker smokes share [the non-sending policy](../scri
 | Secret boundaries | `npm run test:security` |
 | D1 schema | `npm run test:migrations` |
 | UI behavior and accessibility | `npm run test:browser` |
-| System/light/dark appearance | `npm run test:appearance` |
+| Device theme and Dark mode button | `npm run test:appearance` |
 | Isolated demo portfolio | `npm run test:demo` |
 | Compiled offline behavior | `npm run test:offline` |
 | Empty canonical workspace | `node scripts/browser-smoke.mjs --empty-only --built` |
