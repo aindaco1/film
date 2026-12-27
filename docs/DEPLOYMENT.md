@@ -164,3 +164,5 @@ Known bucket names include `auth_magic_link_request`, `auth_magic_link_verify`, 
 Use [Testing: Operator And Public Checks](TESTING.md#operator-and-public-checks) for deployment/companion readiness, Worker packaging, approved provider probes and public-asset checks. [Worker Smoke Options](TESTING.md#worker-smoke-options) covers separately started local Workers; the Testing baseline owns the supervised local suite.
 
 Production project creation and Notion import are documented in [Operations](OPERATIONS.md#production-notion-import). Follow [Release](RELEASE.md) for the source-to-publication sequence and dated evidence.
+
+Film sign-in uses the monochrome application theme with one direct link in HTML and plain text. Keep Resend click tracking disabled for the sign-in domain. The app reads the single-use token from the fragment. The existing sender, reply address, expiration and live-delivery checks still apply.

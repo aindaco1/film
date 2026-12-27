@@ -7505,12 +7505,15 @@ describe("film worker", () => {
     let deliveredToken = "";
     let deliveredIdempotencyKey = "";
     vi.stubGlobal("fetch", vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
-      const payload = JSON.parse(String(init?.body ?? "{}")) as { text?: string; reply_to?: string; headers?: Record<string, string> };
+      const payload = JSON.parse(String(init?.body ?? "{}")) as { text?: string; html?: string; reply_to?: string; headers?: Record<string, string> };
       const match = payload.text?.match(/[#&]magicLinkToken=([^\s]+)/);
       deliveredToken = match ? decodeURIComponent(match[1]) : "";
       expect(payload.reply_to).toBe("support@example.com");
       expect(payload.headers).toEqual({ "Auto-Submitted": "auto-generated" });
       expect(payload.text).not.toContain("?magicLinkToken=");
+      expect(payload.html).toContain("background-color:#f8f8f8;color:#181818");
+      expect(payload.html).toContain(`href="${payload.text?.split("\n\n")[1]}"`);
+      expect(payload.html?.match(/href=/g)).toHaveLength(1);
       deliveredIdempotencyKey = new Headers(init?.headers).get("idempotency-key") ?? "";
       return new Response(JSON.stringify({ id: "email_test" }), { status: 200 });
     }));

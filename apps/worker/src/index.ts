@@ -1,3 +1,4 @@
+import { renderSignInEmail } from "@dustwave/worker-core/email-notice";
 import { prepareResendEmail } from "@dustwave/worker-core/email";
 import { planNotionImport, type NotionExportFile } from "@film/importers";
 import {
@@ -16923,8 +16924,12 @@ async function deliverLiveMagicLink(
         from,
         to: [email],
         subject: "Sign in to Film",
-        text: `Use this one-time link to sign in to Film: ${signInUrl.toString()}\n\nThis link expires ${expirationLabel}. If you did not request it, you can ignore this email.`,
-        html: `<p>Use this one-time link to sign in to Film.</p><p><a href="${escapeHtmlAttribute(signInUrl.toString())}">Sign in to Film</a></p><p>This link expires ${escapeHtmlText(expirationLabel)}. If you did not request it, you can ignore this email.</p>`,
+        ...renderSignInEmail({
+          name: "Film", canvas: "#101010", surface: "#181818", ink: "#f8f8f8", accent: "#f8f8f8",
+        }, {
+          heading: "Sign in to Film", label: "Open Film", href: signInUrl.toString(),
+          note: `This one-time link expires ${expirationLabel}. If you did not request it, you can ignore this email.`,
+        }),
       }, { replyTo: env.EMAIL_REPLY_TO })),
     });
     if (!response.ok) {
